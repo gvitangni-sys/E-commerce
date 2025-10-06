@@ -212,7 +212,7 @@ $total = $subtotal + $shipping_fee;
             </div>
             <div class="col">
                <div class="tp-mobile-item text-center">
-                  <a href="profile.php" class="tp-mobile-item-btn">
+                  <a href="profile-copy2.php" class="tp-mobile-item-btn">
                      <i class="flaticon-user"></i>
                      <span>Compte</span>
                   </a>
@@ -240,7 +240,7 @@ $total = $subtotal + $shipping_fee;
                   <div class="tp-search-close text-center mb-20">
                      <button class="tp-search-close-btn tp-search-close-btn"></button>
                   </div>
-                  <form action="profile.php" method="get">
+                  <form action="profile-copy2.php" method="get">
                      <div class="tp-search-input mb-10">
                         <input type="text" name="query" placeholder="Recherche un produit...">
                         <button type="submit"><i class="flaticon-search-1"></i></button>

@@ -1,48 +1,41 @@
 <?php
-require_once 'config.php';
 session_start();
+require_once 'config.php';
 
-// Vérification de l'authentification
 if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
+    header("Location: login.php");
     exit;
 }
 
 $user_id = $_SESSION['user_id'];
 
-// Vérifie si un fichier a été envoyé
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['avatar'])) {
     $file = $_FILES['avatar'];
+    $allowed = ['jpg', 'jpeg', 'png', 'webp'];
 
-    // Vérification d'erreur
-    if ($file['error'] === 0) {
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-        if (in_array(strtolower($ext), $allowed)) {
-            // Crée un nom de fichier unique
-            $filename = time() . '_' . uniqid() . '.' . $ext;
-            $destination = 'assets/img/users/' . $filename;
+    if ($file['error'] === UPLOAD_ERR_OK) {
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
-            if (move_uploaded_file($file['tmp_name'], $destination)) {
-                // Met à jour le champ avatar dans la BDD
+        if (in_array($ext, $allowed)) {
+            $newName = 'user_' . $user_id . '_' . time() . '.' . $ext;
+            $uploadPath = 'assets/img/users/' . $newName;
+
+            if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
                 $stmt = $pdo->prepare("UPDATE users SET avatar = ? WHERE id = ?");
-                $stmt->execute([$destination, $user_id]);
+                $stmt->execute([$uploadPath, $user_id]);
 
-                header("Location: profile.php?avatar=ok");
-                exit;
+                $_SESSION['success'] = "Photo de profil mise à jour.";
             } else {
-                $error = "Erreur lors du déplacement du fichier.";
+                $_SESSION['error'] = "Échec de l'enregistrement du fichier.";
             }
         } else {
-            $error = "Extension non autorisée. (jpg, jpeg, png, webp)";
+            $_SESSION['error'] = "Format d’image non supporté.";
         }
     } else {
-        $error = "Erreur lors du téléchargement.";
+        $_SESSION['error'] = "Erreur lors de l’upload.";
     }
-} else {
-    $error = "Aucun fichier envoyé.";
-}
 
-// En cas d'erreur, redirige avec message
-header("Location: profile.php?avatar=error&message=" . urlencode($error));
-exit;
+    header("Location: profile.php"); // ou autre page
+    exit;
+}
+?>

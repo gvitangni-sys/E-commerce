@@ -1,5 +1,8 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once 'config.php'; // connexion PDO
 
 $user_id = $_SESSION['user_id'] ?? null;
@@ -27,6 +30,13 @@ if ($user_id) {
 // } catch (PDOException $e) {
 //     $categories = [];
 // }
+?>
+<?php
+try {
+    $categories = $pdo->query("SELECT id, name FROM categories ORDER BY name ASC")->fetchAll();
+} catch (PDOException $e) {
+    $categories = [];
+}
 ?>
 <!doctype html>
 <html class="no-js" lang="zxx">
@@ -122,7 +132,7 @@ if ($user_id) {
                                  <span class="tp-header-setting-toggle" id="tp-header-setting-toggle">Paramètres</span>
                                  <ul>
                                     <li>
-                                       <a href="profile.php">Profil</a>
+                                       <a href="profile-copy2.php">Profil</a>
                                     </li>
                                     <li>
                                        <a href="wishlist.php">Wishlist</a>
@@ -131,7 +141,7 @@ if ($user_id) {
                                        <a href="cart.php">Panier</a>
                                     </li>
                                     <li>
-                                       <a href="login.html">Déconnexion</a>
+                                       <a href="logout.php">Déconnexion</a>
                                     </li>
                                  </ul>
                               </div>
@@ -217,7 +227,7 @@ if ($user_id) {
                   <div class="col-xl-2 col-lg-6 col-md-6 col-sm-7 col-4">
                      <div class="tp-header-right-5 d-flex align-items-center justify-content-end">
                         <div class="tp-header-login-5 d-none d-md-block">
-                           <a href="profile.php" class="d-flex align-items-center">
+                           <a href="profile-copy2.php" class="d-flex align-items-center">
                               <div class="tp-header-login-icon-5">
                                  <span>
                                     <svg width="16" height="18" viewBox="0 0 16 18" fill="none"
@@ -280,42 +290,18 @@ if ($user_id) {
             </div>
          </div>
          <div class="tp-header-side-menu tp-side-menu-5">
-            <nav class="tp-category-menu-content">
-               <ul>
-                  <li>
-                     <a href="shop.php">
-                        <i class="fa-light fa-gear"></i>
-                        Accessoires
-                     </a>
-                  </li>
-                  <li>
-                     <a href="shop.php">
-                        <i class="fas fa-spa"></i>
-                        Bien-Être
-                     </a>
-                  </li>
-                  <li class="has-dropdown">
-                     <a href="shop.php">
-                        <i class="flaticon-apple"></i>
-                        Comestibles
-                     </a>
-                  </li>
-                  <li>
-                     <a href="shop.php">
-                        <i class="fas fa-microchip"></i>
-                        Électroniques
-
-                     </a>
-                  </li>
-                  <li>
-                     <a href="shop.php">
-                        <i class="fas fa-heart"></i>
-                        Lingerie
-                     </a>
-                  </li>
-               </ul>
-            </nav>
-         </div>
+  <nav class="tp-category-menu-content">
+     <ul>
+        <?php foreach ($categories as $cat): ?>
+          <li>
+            <a href="shop.php?category=<?= $cat['id'] ?>">
+              <i class="fa fa-angle-right"></i> <?= htmlspecialchars($cat['name']) ?>
+            </a>
+          </li>
+        <?php endforeach; ?>
+     </ul>
+  </nav>
+</div>
          
       </div>
    </header>

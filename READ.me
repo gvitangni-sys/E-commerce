@@ -72,3 +72,120 @@ CREATE TABLE user_addresses (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+CREATE TABLE livreurs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    mot_de_passe VARCHAR(255) NOT NULL,
+    telephone VARCHAR(20),
+    photo_profil VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE livraisons (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    livreur_id INT NOT NULL,          -- Référence livreurs.id
+    client_id INT NOT NULL,           -- Référence users.id
+    adresse_id INT NOT NULL,          -- Référence user_addresses.id
+    date_heure_livraison DATETIME NOT NULL,
+    statut ENUM('prévu', 'livré', 'en retard') DEFAULT 'prévu',
+
+    FOREIGN KEY (livreur_id) REFERENCES livreurs(id),
+    FOREIGN KEY (client_id) REFERENCES users(id),
+    FOREIGN KEY (adresse_id) REFERENCES user_addresses(id)
+);
+
+CREATE TABLE messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_livreur_id INT DEFAULT NULL,
+    sender_user_id INT DEFAULT NULL,
+    receiver_livreur_id INT DEFAULT NULL,
+    receiver_user_id INT DEFAULT NULL,
+    message_text TEXT,
+    message_audio VARCHAR(255),
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (sender_livreur_id) REFERENCES livreurs(id),
+    FOREIGN KEY (receiver_livreur_id) REFERENCES livreurs(id),
+    FOREIGN KEY (sender_user_id) REFERENCES users(id),
+    FOREIGN KEY (receiver_user_id) REFERENCES users(id)
+);
+
+INSERT INTO livraisons (livreur_id, client_id, adresse_id, date_heure_livraison, statut)
+VALUES (1, 2, 2, '2025-07-10 14:00:00', 'prévu');
+INSERT INTO livraisons (livreur_id, client_id, adresse_id, date_heure_livraison, statut)
+VALUES (1, 3, 4, '2025-07-26 14:00:00', 'prévu');
+INSERT INTO livraisons (livreur_id, client_id, adresse_id, date_heure_livraison, statut)
+VALUES (1, 2, 2, '2025-07-10 14:00:00', 'livré');
+
+CREATE TABLE rsa_keys (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_type ENUM('client', 'livreur') NOT NULL,
+  user_id INT NOT NULL,
+  public_key TEXT NOT NULL
+);
+
+✅ Fonctionnalités attendues
+1. Espace de connexion pour livreur
+Interface de login spécifique au rôle "livreur"
+
+Authentification par identifiant + mot de passe
+
+Redirection vers le dashboard de livraison après connexion
+
+2. Calendrier des livraisons
+Affiche les dates/horaires de livraison planifiés
+
+Chaque livraison affiche uniquement :
+
+Identifiant de l’utilisateur destinataire
+
+Adresse ou point de livraison (optionnel si prévu)
+
+Aucune information sur le contenu du colis
+
+3. Anonymat du colis
+Le colis est emballé de manière anonyme
+
+Le livreur n’a aucune information sur les produits
+
+4. Plateforme de discussion client-livreur
+Système de chat intégré dans l’application
+
+Permet :
+
+Échange de messages texte
+
+Envoi de messages vocaux (MP3/OGG/WAV)
+
+5. Interface livreur
+Tableau de bord affichant :
+
+Livraisons prévues aujourd’hui
+
+Liste complète des livraisons à venir
+
+Accès rapide à la discussion avec chaque client (par identifiant)
+
+Créer une interface JS pour générer et sauvegarder la paire RSA pour chaque client
+
+Ajouter le support audio (messages vocaux)
+
+
+nous allons adapter la page de commande sur l'interface de profil de l'utilisateur. 
+Je me dis, lorsqu'une commande est lancée, elle est envoyée directement dans la table de 
+livraison au livreur avec une date dans les 2-3 jours ouvrés. 
+L'utilisateur aura à côté de sa liste de commandes l'option de discuter avec le livreur. 
+Nous allons générer cette partie plus tard, juste je veux te faire comprendre ma logique.
+
+#F9D2DE (version la plus claire, proche d'un fond pastel)
+
+#F5C4D3 (équivalent pastel équilibré)
+
+<?php
+session_start();
+if (!isset($_SESSION['admin_id'])) {
+  header("Location: admin_login.php");
+  exit;
+}
+?>

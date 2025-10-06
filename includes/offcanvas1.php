@@ -34,7 +34,7 @@ try {
         <div class="tp-category-mobile-menu mt-3">
           <?php if (!empty($categories)): ?>
             <?php foreach ($categories as $cat): ?>
-              <a href="shop.php?category=<?= $cat['id'] ?>" class="d-block mb-2 text-dark tp-category-link" style="pointer-events:auto;">
+              <a href="shop-category.php?category=<?= $cat['id'] ?>" class="d-block mb-2 text-dark tp-category-link" style="pointer-events:auto;">
                 <i class="fa-solid fa-angle-right me-2"></i> <?= htmlspecialchars($cat['name']) ?>
               </a>
             <?php endforeach; ?>
@@ -74,7 +74,7 @@ try {
   </div>
 </div>
 <div class="body-overlay"></div>
-<script>
+<!-- <script>
   document.querySelectorAll('.tp-category-link').forEach(link => {
     link.addEventListener('click', function (e) {
       e.preventDefault();
@@ -82,4 +82,4 @@ try {
       window.location.href = target;
     });
   });
-</script>
+</script> -->

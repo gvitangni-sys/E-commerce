@@ -11,6 +11,7 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 $orders = [];
+$msg = isset($msg) ? $msg : '';
 // Récupération des informations de l'utilisateur
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$user_id]);
@@ -372,7 +373,7 @@ if ($user_id) {
                <div class="cartmini__widget-item">
                   <div class="cartmini__thumb">
                      <a href="product-details.html">
-                        <img src="assets/img/product/product-1.jpg" alt="">
+                        <!-- <img src="assets/img/product/product-1.jpg" alt=""> -->
                      </a>
                   </div>
                   <div class="cartmini__content">

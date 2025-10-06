@@ -1,5 +1,5 @@
 <?php
-require 'db.php'; // ta connexion PDO
+require 'config.php'; // ta connexion PDO
 
 $data = json_decode(file_get_contents('php://input'), true);
 $sender_id = $data['sender_id'];

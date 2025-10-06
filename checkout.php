@@ -93,7 +93,7 @@ if ($user_id) {
             </div>
             <div class="col">
                <div class="tp-mobile-item text-center">
-                  <a href="profile.php" class="tp-mobile-item-btn">
+                  <a href="profile-copy2.php" class="tp-mobile-item-btn">
                      <i class="flaticon-user"></i>
                      <span>Compte</span>
                   </a>
@@ -154,7 +154,7 @@ if ($user_id) {
          <!-- breadcrumb area end -->
   <section class="checkout-area pb-120"data-bg-color="#EFF1F5">
     <div class="container">
-      <form action="place_order.php" method="post">
+      <form action="start_cinetpay.php" method="post">
         <div class="row">
           <div class="col-lg-7">
             <div class="checkout-form">

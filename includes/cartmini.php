@@ -55,14 +55,7 @@ if ($user_id) {
                     <button type="button" class="cartmini__close-btn cartmini-close-btn"><i class="fal fa-times"></i></button>
                 </div>
             </div>
-            <div class="cartmini__shipping">
-                <p>Livraison gratuite pour toutes les commandes de plus de <span>15.000 FCFA</span></p>
-                <div class="progress">
-                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
-                         style="width: <?= min(100, ($subtotal / 15000) * 100) ?>%"
-                         aria-valuenow="<?= min(100, ($subtotal / 15000) * 100) ?>" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-            </div>
+            
 
             <?php if (empty($items)): ?>
                 <div class="cartmini__empty text-center">
@@ -88,7 +81,7 @@ if ($user_id) {
                                     <span class="cartmini__quantity">x<?= (int)$item['quantity'] ?></span>
                                 </div>
                             </div>
-                            <form action="remove_from_cart.php" method="post" class="cartmini__del">
+                            <form action="includes/remove_from_cart.php" method="post" class="cartmini__del">
                                 <input type="hidden" name="cart_id" value="<?= $item['cart_id'] ?>">
                                 <button type="submit" class="cartmini__del"><i class="fa-regular fa-xmark"></i></button>
                             </form>

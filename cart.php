@@ -75,7 +75,7 @@ $user_id = $_SESSION['user_id'] ?? null;
             </div>
             <div class="col">
                <div class="tp-mobile-item text-center">
-                  <a href="profile.php" class="tp-mobile-item-btn">
+                  <a href="profile-copy2.php" class="tp-mobile-item-btn">
                      <i class="flaticon-user"></i>
                      <span>Compte</span>
                   </a>

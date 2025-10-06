@@ -28,7 +28,7 @@
                            <ul>
                               <li><a href="orders.php">Suivre les commandes</a></li>
                               <li><a href="wishlist.php">Liste de souhaits</a></li>
-                              <li><a href="profile.php">Mon compte</a></li>
+                              <li><a href="profile-copy2.php">Mon compte</a></li>
                            </ul>
                         </div>
                      </div>
@@ -133,3 +133,21 @@
          </div>
       </div>
    </footer>
+   <?php if (isset($_SESSION['user_id'])): ?>
+  <script src="/urdesire1/assets/js/rsa_helper.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const userId = <?= json_encode($_SESSION['user_id']) ?>;
+      const type = "client"; // Par défaut, on suppose que seuls les clients utilisent ce footer
+
+      const publicKey = localStorage.getItem("rsa_public_key_" + type);
+
+      if (!publicKey && typeof ensureRSAKeysAndSend === "function") {
+        console.log("🔐 Génération automatique de la clé RSA pour le client...");
+        ensureRSAKeysAndSend(userId, type);
+      } else {
+        console.log("✅ Clé RSA déjà présente pour ce client");
+      }
+    });
+  </script>
+<?php endif; ?>

@@ -1,32 +1,30 @@
 <?php
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
-// Démarrage de la session
+
 session_start();
-
-// Redirection si l'utilisateur n'est pas connecté
 if (!isset($_SESSION['pseudo'])) {
-    header('Location: login.html');
     exit;
 }
 
-// Déconnexion
-if (isset($_GET['logout'])) {
-    session_destroy();
-    header('Location: login.html');
-    exit;
-}
-?>
-<?php
 require_once 'config.php';
 
-$category_id = $_GET['category'] ?? null;
+// Récupération de la catégorie
+$category_id = isset($_GET['category']) ? (int) $_GET['category'] : null;
+$category_name = "Tous Nos Produits";
 
-$minPrice = $_GET['min_price'] ?? 0;
-$maxPrice = $_GET['max_price'] ?? 999999;
+if ($category_id) {
+    $stmtCat = $pdo->prepare("SELECT name FROM categories WHERE id = ?");
+    $stmtCat->execute([$category_id]);
+    $category_name = $stmtCat->fetchColumn() ?: $category_name;
+}
+
+// Récupération des filtres supplémentaires
+$minPrice = isset($_GET['min_price']) ? (int) $_GET['min_price'] : 0;
+$maxPrice = isset($_GET['max_price']) ? (int) $_GET['max_price'] : 999999;
 $stockFilter = $_GET['stock'] ?? null;
-$categorie = $_GET['categorie'] ?? null;
 
+// Construction de la requête SQL dynamique
 $sql = "SELECT * FROM products WHERE price BETWEEN ? AND ?";
 $params = [$minPrice, $maxPrice];
 
@@ -36,9 +34,9 @@ if ($stockFilter === 'in') {
     $sql .= " AND stock <= 0";
 }
 
-if ($categorie) {
+if ($category_id) {
     $sql .= " AND category_id = ?";
-    $params[] = $categorie;
+    $params[] = $category_id;
 }
 
 try {
@@ -49,31 +47,10 @@ try {
     die("Erreur base de données : " . $e->getMessage());
 }
 ?>
-<?php
-require_once("config.php");
 
-$category_id = $_GET['category'] ?? null;
-$category_name = "Tous Nos Produits";
 
-if ($category_id) {
-    $stmtCat = $pdo->prepare("SELECT name FROM categories WHERE id = ?");
-    $stmtCat->execute([$category_id]);
-    $category_name = $stmtCat->fetchColumn() ?: $category_name;
-}
 
-$sql = "SELECT * FROM products WHERE 1";
-$params = [];
-
-if ($category_id) {
-    $sql .= " AND category_id = ?";
-    $params[] = $category_id;
-}
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute($params);
-$produits = $stmt->fetchAll();
-?>
-
+<!-- Le reste du fichier HTML reste inchangé -->
 <!doctype html>
 <html class="no-js" lang="zxx">
 
@@ -188,7 +165,7 @@ $produits = $stmt->fetchAll();
             </div>
             <div class="col">
                <div class="tp-mobile-item text-center">
-                  <a href="profile.php" class="tp-mobile-item-btn">
+                  <a href="profile-copy2.php" class="tp-mobile-item-btn">
                      <i class="flaticon-user"></i>
                      <span>Compte</span>
                   </a>
@@ -216,19 +193,11 @@ $produits = $stmt->fetchAll();
                   <div class="tp-search-close text-center mb-20">
                      <button class="tp-search-close-btn tp-search-close-btn"></button>
                   </div>
-                  <form action="#">
-                     <div class="tp-search-input mb-10">
-                        <input type="text" placeholder="Recherche un produit...">
+                  <form action="search.php" method="get">
+                    <div class="tp-search-input mb-10">
+                        <input type="text" name="q" placeholder="Recherche un produit...">
                         <button type="submit"><i class="flaticon-search-1"></i></button>
-                     </div>
-                     <div class="tp-search-category">
-                        <span>Rechercher par : </span>
-                        <a href="#">Accessoires, </a>
-                        <a href="#">Bien-Être, </a>
-                        <a href="#">Comestibles, </a>
-                        <a href="#">Électronique, </a>
-                        <a href="#">Lingerie, </a>
-                     </div>
+                    </div>
                   </form>
                </div>
             </div>
@@ -437,7 +406,7 @@ $produits = $stmt->fetchAll();
                                  <?php if (!empty($categories)): ?>
                                     <?php foreach ($categories as $cat): ?>
                                        <li>
-                                       <a href="shop.php?categorie=<?= urlencode($cat['id']) ?>">
+                                       <a href="shop.php?category=<?= urlencode($cat['id']) ?>">
                                           <?= htmlspecialchars($cat['name']) ?>
                                           <span><?= $cat['total'] ?></span>
                                        </a>
@@ -768,7 +737,7 @@ $produits = $stmt->fetchAll();
                            <ul>
                               <li><a href="orders.php">Suivre les commandes</a></li>
                               <li><a href="wishlist.php">Liste de souhaits</a></li>
-                              <li><a href="profile.php">Mon compte</a></li>
+                              <li><a href="profile-copy2.php">Mon compte</a></li>
                               <li><a href="#">Historique des commandes</a></li>
                               <li><a href="#">Retours</a></li>
                            </ul>
@@ -886,6 +855,15 @@ $produits = $stmt->fetchAll();
                });
 
       </script>
+<script>
+  document.querySelectorAll('.tp-category-link').forEach(link => {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = this.getAttribute('href');
+      window.location.href = target;
+    });
+  });
+</script>
 
       <!-- JS here -->
       
@@ -904,7 +882,6 @@ $produits = $stmt->fetchAll();
       <script src="assets/js/isotope-pkgd.js"></script>
       <script src="assets/js/imagesloaded-pkgd.js"></script>
       <script src="assets/js/ajax-form.js"></script>
-      <script src="https://unpkg.com/infinite-ajax-scroll@3/dist/infinite-ajax-scroll.min.js"></script>
       <script src="assets/js/main.js"></script>
    </body>
 

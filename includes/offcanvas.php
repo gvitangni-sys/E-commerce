@@ -75,7 +75,7 @@ try {
 </div>
 <div class="body-overlay"></div>
 
-<script>
+<!-- <script>
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll('.tp-category-link').forEach(link => {
     link.addEventListener('click', function (e) {
@@ -85,4 +85,4 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
-</script>
+</script> -->

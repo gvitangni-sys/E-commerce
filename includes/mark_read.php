@@ -10,5 +10,5 @@ if ($user_id && $notif_id) {
     $stmt->execute([$notif_id, $user_id]);
 }
 
-header("Location: ../profile.php#nav-notification");
+header("Location: ../profile-copy2.php#nav-notification");
 exit;

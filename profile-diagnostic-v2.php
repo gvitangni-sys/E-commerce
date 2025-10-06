@@ -1,6 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 require_once 'config.php';
 session_start();
 
@@ -8,6 +6,7 @@ if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
+
 
 $user_id = $_SESSION['user_id'];
 $orders = [];
@@ -22,7 +21,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
          $telephone = $_POST['telephone'] ?? null;
          $stmt = $pdo->prepare("UPDATE users SET pseudo = ?, telephone = ? WHERE id = ?");
          $stmt->execute([$pseudo, $telephone, $user_id]);
-         header("Location: profile.php?success=1");
+         header("Location: profile-copy2.php?success=1");
          exit;
       }
 
@@ -45,7 +44,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
             if (move_uploaded_file($file['tmp_name'], $path)) {
                 $stmt = $pdo->prepare("UPDATE users SET avatar = ? WHERE id = ?");
                 $stmt->execute([$path, $user_id]);
-                header("Location: profile.php?avatar=ok");
+                header("Location: profile-copy2.php?avatar=ok");
                 exit;
             }
         }
@@ -109,6 +108,12 @@ if ($user_id) {
 <!doctype html>
 <html class="no-js" lang="zxx">
 <head>
+<script>
+  console.log("💡 La page est bien interprétée (début).");
+  console.log("jQuery présent :", typeof window.$);
+  console.log("Bootstrap présent :", typeof window.bootstrap);
+</script>
+
    <meta charset="utf-8">
    <meta http-equiv="x-ua-compatible" content="ie=edge">
    <title>UrDesire - Boutique pour adultes</title>
@@ -127,6 +132,7 @@ if ($user_id) {
   <link rel="stylesheet" href="assets/css/flaticon_shofy.css">
   <link rel="stylesheet" href="assets/css/spacing.css">
   <link rel="stylesheet" href="assets/css/main.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 </head>
 
@@ -136,9 +142,7 @@ if ($user_id) {
       <![endif]-->
 
 
-   <!-- pre loader area start -->
- 
-   <!-- pre loader area end -->
+
 
    <!-- back to top start -->
    <div class="back-to-top-wrapper">
@@ -152,7 +156,84 @@ if ($user_id) {
    <!-- back to top end -->
 
    <!-- offcanvas area start -->
-      <?php include 'includes/offcanvas.php'; ?>
+   <div class="offcanvas__area offcanvas__style-green">
+      <div class="offcanvas__wrapper">
+         <div class="offcanvas__close">
+            <button class="offcanvas__close-btn offcanvas-close-btn">
+               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                     stroke-linejoin="round" />
+                  <path d="M1 1L11 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                     stroke-linejoin="round" />
+               </svg>
+            </button>
+         </div>
+         <div class="offcanvas__content">
+            <div class="offcanvas__top mb-70 d-flex justify-content-between align-items-center">
+               <div class="offcanvas__logo logo">
+                  <a href="index.php">
+                     <img src="assets/img/logo/logo/logo-noground.png" alt="logo">
+                  </a>
+               </div>
+            </div>
+            <div class="offcanvas__category pb-40">
+               <button class="tp-offcanvas-category-toggle" style="background-color: #E44C76;" >
+                  <i class="fa-solid fa-bars"></i>
+                  Catégories
+               </button>
+               <div class="tp-category-mobile-menu">
+
+               </div>
+            </div>
+            <div class="tp-main-menu-mobile fix d-lg-none mb-40"></div>
+
+            <div class="offcanvas__contact align-items-center d-none">
+               <div class="offcanvas__contact-icon mr-20">
+                  <span>
+                     <img src="assets/img/icon/contact.png" alt="">
+                  </span>
+               </div>
+               <div class="offcanvas__contact-content">
+                  <h3 class="offcanvas__contact-title">
+                     <a href="tel:098-852-987">004524865</a>
+                  </h3>
+               </div>
+            </div>
+            <div class="offcanvas__btn">
+               <a href="contact.html" class="tp-btn-2 tp-btn-border-2">Contact Us</a>
+            </div>
+         </div>
+         <div class="offcanvas__bottom">
+            <div class="offcanvas__footer d-flex align-items-center justify-content-between">
+               <div class="offcanvas__currency-wrapper currency">
+                  <span class="offcanvas__currency-selected-currency tp-currency-toggle"
+                     id="tp-offcanvas-currency-toggle">Currency : USD</span>
+                  <ul class="offcanvas__currency-list tp-currency-list">
+                     <li>XOF</li>
+                     <li>EUR</li>
+                  </ul>
+               </div>
+               <!-- <div class="offcanvas__select language">
+                     <div class="offcanvas__lang d-flex align-items-center justify-content-md-end">
+                        <div class="offcanvas__lang-img mr-15">
+                           <img src="assets/img/icon/language-flag.png" alt="">
+                        </div>
+                        <div class="offcanvas__lang-wrapper">
+                           <span class="offcanvas__lang-selected-lang tp-lang-toggle" id="tp-offcanvas-lang-toggle">English</span>
+                           <ul class="offcanvas__lang-list tp-lang-list">
+                              <li>Spanish</li>
+                              <li>Portugese</li>
+                              <li>American</li>
+                              <li>Canada</li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div> -->
+            </div>
+         </div>
+      </div>
+   </div>
+   <div class="body-overlay"></div>
    <!-- offcanvas area end -->
 
    <!-- mobile menu area start -->
@@ -185,7 +266,7 @@ if ($user_id) {
             </div>
             <div class="col">
                <div class="tp-mobile-item text-center">
-                  <a href="profile.php" class="tp-mobile-item-btn">
+                  <a href="profile-copy2.php" class="tp-mobile-item-btn">
                      <i class="flaticon-user"></i>
                      <span>Compte</span>
                   </a>
@@ -235,9 +316,64 @@ if ($user_id) {
    <!-- search area end -->
 
    <!-- cart mini area start -->
-         <?php include 'includes/cartmini.php'; ?>
+   <div class="cartmini__area">
+      <div class="cartmini__wrapper d-flex justify-content-between flex-column">
+         <div class="cartmini__top-wrapper">
+            <div class="cartmini__top p-relative">
+               <div class="cartmini__top-title">
+                  <h4>Shopping cart</h4>
+               </div>
+               <div class="cartmini__close">
+                  <button type="button" class="cartmini__close-btn cartmini-close-btn"><i
+                        class="fal fa-times"></i></button>
+               </div>
+            </div>
+            <div class="cartmini__shipping">
+               <p> Free Shipping for all orders over <span>$50</span></p>
+               <div class="progress">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                     data-width="70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+               </div>
+            </div>
+            <div class="cartmini__widget">
+               <div class="cartmini__widget-item">
+                  <div class="cartmini__thumb">
+                     <a href="product-details.html">
+                        <img src="assets/img/product/product-1.jpg" alt="">
+                     </a>
+                  </div>
+                  <div class="cartmini__content">
+                     <h5 class="cartmini__title"><a href="product-details.html">Level Bolt Smart Lock</a></h5>
+                     <div class="cartmini__price-wrapper">
+                        <span class="cartmini__price">$46.00</span>
+                        <span class="cartmini__quantity">x2</span>
+                     </div>
+                  </div>
+                  <a href="#" class="cartmini__del"><i class="fa-regular fa-xmark"></i></a>
+               </div>
+            </div>
+            <!-- for wp -->
+            <!-- if no item in cart -->
+            <div class="cartmini__empty text-center d-none">
+               <img src="assets/img/product/cartmini/empty-cart.png" alt="">
+               <p>Your Cart is empty</p>
+               <a href="shop.php" class="tp-btn" style="background-color: #E44C76;" onmouseover="this.style.backgroundColor='#C50E40'" onmouseout="this.style.backgroundColor='#E44C76'"> Go to Shop</a>
+            </div>
+         </div>
+         <div class="cartmini__checkout">
+            <div class="cartmini__checkout-title mb-30">
+               <h4>Subtotal:</h4>
+               <span>$113.00</span>
+            </div>
+            <div class="cartmini__checkout-btn">
+               <a href="cart.html" class="tp-btn mb-10 w-100" style="background-color: #E44C76;" onmouseover="this.style.backgroundColor='#C50E40'" onmouseout="this.style.backgroundColor='#E44C76'"> view cart</a>
+               <a href="checkout.html" class="tp-btn tp-btn-border w-100" style="background-color: #E44C76;" onmouseover="this.style.backgroundColor='#C50E40'" onmouseout="this.style.backgroundColor='#E44C76'"> checkout</a>
+            </div>
+         </div>
+      </div>
+   </div>
    <!-- cart mini area end -->
-<?php include 'includes/header.php'; ?>
+   <?php include 'includes/header.php'; ?>
 
       <main>
 
@@ -260,15 +396,16 @@ if ($user_id) {
                            <div class="nav nav-tabs tp-tab-menu flex-column" id="profile-tab" role="tablist">
                               <button class="nav-link active" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false"><span><i class="fa-regular fa-user-pen"></i></span>Profil</button>
                               <button class="nav-link" id="nav-information-tab" data-bs-toggle="tab" data-bs-target="#nav-information" type="button" role="tab" aria-controls="nav-information" aria-selected="false"><span><i class="fa-regular fa-circle-info"></i></span> Information</button>
-                              <button class="nav-link" id="nav-address-tab" data-bs-toggle="tab" data-bs-target="#nav-address" type="button" role="tab" aria-controls="nav-address" aria-selected="false"><span><i class="fa-light fa-location-dot"></i></span> Adresse </button>
+                              <button class="nav-link" id="nav-address-tab" data-bs-toggle="tab" data-bs-target="#nav-address" type="button" role="tab" aria-controls="nav-address" aria-selected="false"><span><i class="fa-light fa-location-dot"></i></span> Addresses </button>
                               <button class="nav-link" id="nav-order-tab" data-bs-toggle="tab" data-bs-target="#nav-order" type="button" role="tab" aria-controls="nav-order" aria-selected="false"><span><i class="fa-light fa-clipboard-list-check"></i></span> Mes Commandes </button>
+                              <button class="nav-link" id="nav-livraison-tab" data-bs-toggle="tab" data-bs-target="#nav-livraison" type="button" role="tab" aria-controls="nav-livraison" aria-selected="false"><span><i class="fa-regular fa-truck"></i></span> Mes Livraisons </button>
                               <button class="nav-link" id="nav-notification-tab" data-bs-toggle="tab" data-bs-target="#nav-notification" type="button" role="tab" aria-controls="nav-notification" aria-selected="false">
                                  <span><i class="fa-regular fa-bell"></i></span>
                                  Notifications
                                  <?php if (!empty($unread_count)): ?>
-                                    <span class="badge bg-danger ms-2"><?php echo $unread_count; ?></span>
+                                    <span class="badge bg-danger ms-2"><?= $unread_count ?></span>
                                  <?php endif; ?>
-                              </button>                              
+                              </button>
                               <button class="nav-link" id="nav-password-tab" data-bs-toggle="tab" data-bs-target="#nav-password" type="button" role="tab" aria-controls="nav-password" aria-selected="false"><span><i class="fa-regular fa-lock"></i></span> Changer le Mot de Passe</button>
                               <span id="marker-vertical" class="tp-tab-line d-none d-sm-inline-block"></span>
                            </div>
@@ -284,13 +421,6 @@ if ($user_id) {
                                     <div class="row align-items-center">
                                     <div class="col-md-6">
                                        <div class="profile__main-inner d-flex flex-wrap align-items-center">
-                                          <div class="profile__main-thumb">
-                                          <img src="<?php echo htmlspecialchars($user['avatar'] ?? 'assets/img/users/default.jpg'); ?>" alt="Avatar">
-                                          <div class="profile__main-thumb-edit">
-                                             <input id="profile-thumb-input" class="profile-img-popup" type="file" disabled>
-                                             <label for="profile-thumb-input"><i class="fa-light fa-camera"></i></label>
-                                          </div>
-                                          </div>
                                           <div class="profile__main-content">
                                           <h4 class="profile__main-title">Bienvenue <?php echo htmlspecialchars($user['pseudo']); ?> !</h4>
                                           <p>Vous avez <span><?php echo (int)($user['notifications'] ?? 0); ?></span> notifications</p>
@@ -347,7 +477,6 @@ if ($user_id) {
                                  </div>
                               </div>
                            </div>
-
                            <div class="tab-pane fade" id="nav-information" role="tabpanel" aria-labelledby="nav-information-tab">
                               <div class="profile__info">
                                  <h3 class="profile__info-title">Détails Personnels</h3>
@@ -457,7 +586,6 @@ if ($user_id) {
                                  </form>
                               </div>
                            </div>
-
                            <div class="tab-pane fade" id="nav-address" role="tabpanel" aria-labelledby="nav-address-tab">
                               <div class="profile__address">
                                  <div class="row">
@@ -506,52 +634,18 @@ if ($user_id) {
                                  </div>
                                  
                               </div>
-
                            </div>
                            <div class="tab-pane fade" id="nav-order" role="tabpanel" aria-labelledby="nav-order-tab">
-                              <div class="profile__ticket table-responsive">
-                                 <table class="table">
-                                    <thead>
-                                       <tr>
-                                          <th scope="col">Id de la Commande</th>
-                                          <th scope="col">Titre du Produit</th>
-                                          <th scope="col">Statut</th>
-                                          <th scope="col">Voir</th>
-                                       </tr>
-                                    </thead>
-                                    <tbody>
-                                       <?php if (!empty($orders)): ?>
-                                          <?php foreach ($orders as $order): ?>
-                                             <tr>
-                                                <th scope="row">#<?= htmlspecialchars($order['order_number']) ?></th>
-                                                <td>
-                                                   <?php
-                                                   // On récupère le premier titre de produit associé à la commande
-                                                   $stmtItems = $pdo->prepare("
-                                                      SELECT p.title FROM order_items oi
-                                                      JOIN products p ON oi.product_id = p.id
-                                                      WHERE oi.order_id = ?
-                                                      LIMIT 1
-                                                   ");
-                                                   $stmtItems->execute([$order['id']]);
-                                                   $product = $stmtItems->fetchColumn();
-                                                   echo htmlspecialchars($product ?? 'Produit inconnu');
-                                                   ?>
-                                                </td>
-                                                <td><?= ucfirst(htmlspecialchars($order['status'])) ?></td>
-                                                <td>
-                                                   <a href="facture.php?order=<?= $order['id'] ?>" class="tp-logout-btn">Voir</a>
-                                                </td>
-                                             </tr>
-                                          <?php endforeach; ?>
-                                       <?php else: ?>
-                                          <tr>
-                                             <td colspan="4">Aucune commande trouvée.</td>
-                                          </tr>
-                                       <?php endif; ?>
-                                    </tbody>
-                                 </table>
-                              </div>
+                              <?php
+                                 // Inclure le fichier de commandes
+                                 require_once 'myorder.php';
+                              ?>
+                           </div>
+                           <div class="tab-pane fade" id="nav-livraison" role="tabpanel" aria-labelledby="nav-livraison-tab">
+                              <?php
+                                 // Inclure le fichier de livraison
+                                 require_once 'myshipping.php';
+                              ?>
                            </div>
                            <div class="tab-pane fade" id="nav-notification" role="tabpanel" aria-labelledby="nav-notification-tab">
                               <div class="profile__notification">
@@ -576,20 +670,7 @@ if ($user_id) {
      </section>
      <!-- profile area end -->
 
-   <?php
-      if (isset($_GET['success']) || isset($_GET['error'])) {
-         $notifType = isset($_GET['success']) ? 'success' : 'error';
-         $messages = [
-            'password_updated' => '✅ Votre mot de passe a été modifié avec succès.',
-            'unauthenticated' => 'Vous devez être connecté pour changer votre mot de passe.',
-            'missing_fields' => 'Veuillez remplir tous les champs.',
-            'nomatch' => '❌ Les nouveaux mots de passe ne correspondent pas.',
-            'wrong_old' => '❌ L’ancien mot de passe est incorrect.'
-         ];
-         $key = $_GET['success'] ?? $_GET['error'];
-         $msg = $messages[$key] ?? 'Notification inconnue.';
-   ?>
-      <!-- MODALE BOOTSTRAP -->
+     <!-- MODALE BOOTSTRAP -->
       <div class="modal fade" id="passwordFeedback" tabindex="-1" aria-labelledby="passwordFeedbackLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
          <div class="modal-content">
@@ -610,8 +691,6 @@ if ($user_id) {
          modal.show();
       });
       </script>
-   <?php } ?>
-
       <!-- MODALE FACTURATION -->
       <div class="modal fade" id="editBillingModal" tabindex="-1" aria-labelledby="editBillingModalLabel" aria-hidden="true">
       <div class="modal-dialog">
@@ -700,159 +779,14 @@ if ($user_id) {
       </div>
       </div>
 
-
       </main>
       
 
       <!-- footer area start -->
-   <footer>
-      <div class="tp-footer-area tp-footer-style-2 tp-footer-style-5" data-bg-color="#FFFFFF">
-         <div class="tp-footer-top pt-95 pb-45">
-            <div class="container">
-               <div class="row">
-                  <div class="col-xl-4 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-1 mb-50">
-                        <div class="tp-footer-widget-content">
-                           <div class="tp-footer-logo">
-                              <a href="index.php">
-                                 <img src="assets/img/logo/logo/logo-noground.png" alt="logo" style="height: 100px; width: 100px;">
-                              </a>
-                           </div>
-                           <p class="tp-footer-desc">Nous sommes une équipe d'épicuriens qui créent des sensations de haute qualité.</p>
-                           <div class="tp-footer-social">
-                              <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-                              <a href="#"><i class="fa-brands fa-twitter"></i></a>
-                              <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
-                              <a href="#"><i class="fa-brands fa-vimeo-v"></i></a>
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-2 mb-50">
-                        <h4 class="tp-footer-widget-title">Mon compte</h4>
-                        <div class="tp-footer-widget-content">
-                           <ul>
-                              <li><a href="orders.php">Suivre les commandes</a></li>
-                              <li><a href="wishlist.php">Liste de souhaits</a></li>
-                              <li><a href="profile.php">Mon compte</a></li>
-                              <li><a href="#">Historique des commandes</a></li>
-                              <li><a href="#">Retours</a></li>
-                           </ul>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-3 mb-50">
-                        <h4 class="tp-footer-widget-title">Infomation</h4>
-                        <div class="tp-footer-widget-content">
-                           <ul>
-                              <li><a href="#">Notre histoire</a></li>
-                              <li><a href="#">Carrières</a></li>
-                              <li><a href="#">Politique de confidentialité</a></li>
-                              <li><a href="#">Conditions générales</a></li>
-                              <li><a href="#">Dernières nouvelles</a></li>
-                              <li><a href="#">Contactez-nous</a></li>
-                           </ul>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-4 mb-50">
-                        <h4 class="tp-footer-widget-title">Contactez-Nous</h4>
-                        <div class="tp-footer-widget-content">
-                           <div class="tp-footer-talk mb-20">
-                              <span>Des questions? Appelez-nous</span>
-                              <h4><a href="tel:670-413-90-762">+225 413 90 762</a></h4>
-                           </div>
-                           <div class="tp-footer-contact">
-                              <div class="tp-footer-contact-item d-flex align-items-start">
-                                 <div class="tp-footer-contact-icon">
-                                    <span>
-                                       <svg width="18" height="16" viewBox="0 0 18 16" fill="none"
-                                          xmlns="http://www.w3.org/2000/svg">
-                                          <path
-                                             d="M1 5C1 2.2 2.6 1 5 1H13C15.4 1 17 2.2 17 5V10.6C17 13.4 15.4 14.6 13 14.6H5"
-                                             stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10"
-                                             stroke-linecap="round" stroke-linejoin="round" />
-                                          <path
-                                             d="M13 5.40039L10.496 7.40039C9.672 8.05639 8.32 8.05639 7.496 7.40039L5 5.40039"
-                                             stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10"
-                                             stroke-linecap="round" stroke-linejoin="round" />
-                                          <path d="M1 11.4004H5.8" stroke="currentColor" stroke-width="1.5"
-                                             stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
-                                          <path d="M1 8.19922H3.4" stroke="currentColor" stroke-width="1.5"
-                                             stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
-                                       </svg>
-                                    </span>
-                                 </div>
-                                 <div class="tp-footer-contact-content">
-                                    <p><a
-                                          href="https://html.weblearnbd.net/cdn-cgi/l/email-protection#84f7ecebe2fdc4e3e9e5ede8aae7ebe9"><span
-                                             class="__cf_email__"
-                                             data-cfemail="493a21262f30092e24282025672a2624">[email&#160;protected]</span></a>
-                                    </p>
-                                 </div>
-                              </div>
-                              <div class="tp-footer-contact-item d-flex align-items-start">
-                                 <div class="tp-footer-contact-icon">
-                                    <span>
-                                       <svg width="17" height="20" viewBox="0 0 17 20" fill="none"
-                                          xmlns="http://www.w3.org/2000/svg">
-                                          <path
-                                             d="M8.50001 10.9417C9.99877 10.9417 11.2138 9.72668 11.2138 8.22791C11.2138 6.72915 9.99877 5.51416 8.50001 5.51416C7.00124 5.51416 5.78625 6.72915 5.78625 8.22791C5.78625 9.72668 7.00124 10.9417 8.50001 10.9417Z"
-                                             stroke="currentColor" stroke-width="1.5" />
-                                          <path
-                                             d="M1.21115 6.64496C2.92464 -0.887449 14.0841 -0.878751 15.7889 6.65366C16.7891 11.0722 14.0406 14.8123 11.6313 17.126C9.88298 18.8134 7.11704 18.8134 5.36006 17.126C2.95943 14.8123 0.210885 11.0635 1.21115 6.64496Z"
-                                             stroke="currentColor" stroke-width="1.5" />
-                                       </svg>
-                                    </span>
-                                 </div>
-                                 <div class="tp-footer-contact-content">
-                                    <p><a href="https://www.google.com/maps/place/Sleepy+Hollow+Rd,+Gouverneur,+NY+13642,+USA/@44.3304966,-75.4552367,17z/data=!3m1!4b1!4m6!3m5!1s0x4cccddac8972c5eb:0x56286024afff537a!8m2!3d44.3304928!4d-75.453048!16s%2Fg%2F1tdsjdj4"
-                                          target="_blank">Riviera Palmeraie <br> Abidjan, Côte d'Ivoire</a></p>
-                                 </div>
-                              </div>
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <div class="tp-footer-bottom">
-            <div class="container">
-               <div class="tp-footer-bottom-wrapper">
-                  <div class="row align-items-center">
-                     <div class="col-md-6">
-                        <div class="tp-footer-copyright">
-                           <p>© 2025 Tous Droits Réservés.</p>
-                        </div>
-                     </div>
-                     <div class="col-md-6">
-                        <div class="tp-footer-payment text-md-end">
-                           <p>
-                              <img src="assets/img/footer/footer-pay-2.png" alt="">
-                           </p>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </div>
-      </div>
-   </footer>
+      <footer>
+         <?php include 'includes/footer.php'; ?>
+      </footer>
       <!-- footer area end -->
-
-      <!-- <script>
-   $(document).ready(function(){
-      // Active les onglets Bootstrap
-      $('button[data-bs-toggle="tab"]').on('click', function(e) {
-         e.preventDefault();
-         $(this).tab('show');
-      });
-   });
-   </script> -->
 
       <script>
       function handleAddressForm(formId, type) {
@@ -887,9 +821,10 @@ if ($user_id) {
       handleAddressForm('shippingForm', 'shipping');
       </script>
 
- <!-- JS here -->
+      <!-- JS here -->
+      <script data-cfasync="false" src="../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="assets/js/vendor/jquery.js"></script>
       <script src="assets/js/vendor/waypoints.js"></script>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+      <script src="assets/js/bootstrap-bundle.js"></script>
       <script src="assets/js/meanmenu.js"></script>
       <script src="assets/js/swiper-bundle.js"></script>
       <script src="assets/js/slick.js"></script>
@@ -902,12 +837,27 @@ if ($user_id) {
       <script src="assets/js/isotope-pkgd.js"></script>
       <script src="assets/js/imagesloaded-pkgd.js"></script>
       <script src="assets/js/ajax-form.js"></script>
-      
-            <script src="assets/js/bootstrap.bundle.js"></script>
+      <script src="assets/js/main.js"></script>
+   
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  console.log("✅ DOM entièrement chargé");
 
-            <script src="assets/js/main.js"></script>
+  const tabs = document.querySelectorAll(".nav-link");
+  if (tabs.length === 0) {
+    console.warn("❌ Aucun bouton avec la classe .nav-link trouvé.");
+  }
 
-   </body>
+  tabs.forEach(tab => {
+    console.log("➡️ Bouton trouvé :", tab.id);
+    tab.addEventListener("click", function () {
+      console.log("🟢 Clic détecté sur :", tab.id);
+      alert("Clic sur l'onglet : " + tab.id);
+    });
+  });
+});
+</script>
+</body>
 
-<!-- Mirrored from html.weblearnbd.net/shofy-prv/shofy/profile.php by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 15 Oct 2023 08:15:25 GMT -->
+<!-- Mirrored from html.weblearnbd.net/shofy-prv/shofy/profile.html by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 15 Oct 2023 08:15:25 GMT -->
 </html>

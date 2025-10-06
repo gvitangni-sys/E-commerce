@@ -1,48 +1,42 @@
 <?php
-require_once("../config.php");
+require_once(__DIR__ . '/../config.php');
 session_start();
-header('Content-Type: application/json');
 
 $user_id = $_SESSION['user_id'] ?? null;
+$old_pass = $_POST['old_pass'] ?? '';
+$new_pass = $_POST['new_pass'] ?? '';
+$con_new_pass = $_POST['con_new_pass'] ?? '';
 
 if (!$user_id) {
-    echo json_encode(['success' => false, 'message' => "Utilisateur non connecté."]);
+    header("Location: ../profile-copy2.php?error=unauthenticated");
     exit;
 }
 
-$current = $_POST['current_password'] ?? '';
-$new = $_POST['new_password'] ?? '';
-$confirm = $_POST['confirm_password'] ?? '';
+if (empty($old_pass) || empty($new_pass) || empty($con_new_pass)) {
+    header("Location: ../profile-copy2.php?error=missing_fields");
+    exit;
+}
 
-if (empty($current) || empty($new) || empty($confirm)) {
-    echo json_encode(['success' => false, 'message' => "Tous les champs sont requis."]);
+if ($new_pass !== $con_new_pass) {
+    header("Location: ../profile-copy2.php?error=nomatch");
     exit;
 }
 
 $stmt = $pdo->prepare("SELECT password FROM users WHERE id = ?");
 $stmt->execute([$user_id]);
-$user = $stmt->fetch();
+$stored = $stmt->fetchColumn();
 
-if (!$user || !password_verify($current, $user['password'])) {
-    echo json_encode(['success' => false, 'message' => "Mot de passe actuel incorrect."]);
+if (!$stored || !password_verify($old_pass, $stored)) {
+    header("Location: ../profile-copy2.php?error=wrong_old");
     exit;
 }
 
-if (strlen($new) < 6) {
-    echo json_encode(['success' => false, 'message' => "Le nouveau mot de passe est trop court (min. 6 caractères)."]);
-    exit;
-}
+$hashed = password_hash($new_pass, PASSWORD_DEFAULT);
+$stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+$stmt->execute([$hashed, $user_id]);
 
-if ($new !== $confirm) {
-    echo json_encode(['success' => false, 'message' => "Les mots de passe ne correspondent pas."]);
-    exit;
-}
+$notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type) VALUES (?, ?, ?)");
+$notif->execute([$user_id, 'Votre mot de passe a été changé avec succès.', 'success']);
 
-$new_hash = password_hash($new, PASSWORD_DEFAULT);
-$pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([$new_hash, $user_id]);
-
-$pdo->prepare("INSERT INTO notifications (user_id, message, created_at) VALUES (?, ?, NOW())")
-    ->execute([$user_id, "Votre mot de passe a été modifié."]);
-
-echo json_encode(['success' => true, 'message' => "Mot de passe changé avec succès."]);
-?>
+header("Location: ../profile-copy2.php?success=password_updated");
+exit;

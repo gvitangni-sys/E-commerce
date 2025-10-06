@@ -1,7 +1,4 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 require_once(__DIR__ . '/../config.php');
 session_start();
 
@@ -43,6 +40,6 @@ if ($stmtCheck->rowCount() > 0) {
 }
 
 // Redirection avec message de succès (optionnel)
-header("Location: ../profile.php?updated=1"); // après mise à jour
+header("Location: ../profile-copy2.php?updated=1"); // après mise à jour
 exit;
 ?>

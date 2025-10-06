@@ -1,8 +1,4 @@
 <?php
-$msg = $msg ?? null;
-
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 require_once 'config.php';
 session_start();
 
@@ -10,6 +6,7 @@ if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
+
 
 $user_id = $_SESSION['user_id'];
 $orders = [];
@@ -24,7 +21,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
          $telephone = $_POST['telephone'] ?? null;
          $stmt = $pdo->prepare("UPDATE users SET pseudo = ?, telephone = ? WHERE id = ?");
          $stmt->execute([$pseudo, $telephone, $user_id]);
-         header("Location: profile.php?success=1");
+         header("Location: profile-copy2.php?success=1");
          exit;
       }
 
@@ -47,7 +44,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
             if (move_uploaded_file($file['tmp_name'], $path)) {
                 $stmt = $pdo->prepare("UPDATE users SET avatar = ? WHERE id = ?");
                 $stmt->execute([$path, $user_id]);
-                header("Location: profile.php?avatar=ok");
+                header("Location: profile-copy2.php?avatar=ok");
                 exit;
             }
         }
@@ -108,12 +105,8 @@ if ($user_id) {
     $shipping_address = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 ?>
-
 <!doctype html>
 <html class="no-js" lang="zxx">
-
-<!-- Mirrored from html.weblearnbd.net/shofy-prv/shofy/index-5.html by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 15 Oct 2023 08:17:47 GMT -->
-
 <head>
    <meta charset="utf-8">
    <meta http-equiv="x-ua-compatible" content="ie=edge">
@@ -121,8 +114,6 @@ if ($user_id) {
    <meta name="description" content="">
    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-   <!-- Place favicon.ico in the root directory -->
-   <link rel="shortcut icon" type="image/x-icon" href="assets/img/logo/favicon-32x32.png">
 
    <!-- CSS here -->
    <link rel="shortcut icon" type="image/x-icon" href="assets/img/logo/favicon-32x32.png">
@@ -145,39 +136,7 @@ if ($user_id) {
       <![endif]-->
 
 
-   <!-- pre loader area start -->
-   <div id="loading">
-      <div id="loading-center">
-         <div id="loading-center-absolute">
-            <!-- loading content here -->
-            <div class="tp-preloader-circle"
-               style="position: relative; width: 190px; height: 190px; background-color: black; border-radius: 50%;">
 
-               <!-- Cercle SVG décoratif par-dessus -->
-               <svg width="190" height="190" viewBox="0 0 380 380" fill="none" xmlns="http://www.w3.org/2000/svg"
-                  style="position: absolute; top: 0; left: 0; z-index: 2;">
-                  <circle stroke="#D9D9D9" cx="190" cy="190" r="180" stroke-width="6" stroke-linecap="round" />
-                  <circle stroke="red" cx="190" cy="190" r="180" stroke-width="6" stroke-linecap="round" />
-               </svg>
-
-               <!-- Image centrée -->
-               <img src="assets/img/logo/preloader/preloader-icon-centered.svg" alt="logo" style="
-                  position: absolute;
-                  top: 50%;
-                  left: 50%;
-                  transform: translate(-50%, -50%);
-                  width: 120px;
-                  height: 120px;
-                  z-index: 1;">
-            </div>
-
-            <h3 class="tp-preloader-title">UrDesire</h3>
-            <p class="tp-preloader-subtitle">Loading</p>
-         </div>
-      </div>
-   </div>
-   </div>
-   <!-- pre loader area end -->
 
    <!-- back to top start -->
    <div class="back-to-top-wrapper">
@@ -301,7 +260,7 @@ if ($user_id) {
             </div>
             <div class="col">
                <div class="tp-mobile-item text-center">
-                  <a href="profile.php" class="tp-mobile-item-btn">
+                  <a href="profile-copy2.php" class="tp-mobile-item-btn">
                      <i class="flaticon-user"></i>
                      <span>Compte</span>
                   </a>
@@ -329,9 +288,9 @@ if ($user_id) {
                   <div class="tp-search-close text-center mb-20">
                      <button class="tp-search-close-btn tp-search-close-btn"></button>
                   </div>
-                  <form action="#">
+                  <form action="profile.php" method="get">
                      <div class="tp-search-input mb-10">
-                        <input type="text" placeholder="Recherche un produit...">
+                        <input type="text" name="query" placeholder="Recherche un produit...">
                         <button type="submit"><i class="flaticon-search-1"></i></button>
                      </div>
                      <div class="tp-search-category">
@@ -401,16 +360,14 @@ if ($user_id) {
                <span>$113.00</span>
             </div>
             <div class="cartmini__checkout-btn">
-               <a href="cart.php" class="tp-btn mb-10 w-100" style="background-color: #E44C76;" onmouseover="this.style.backgroundColor='#C50E40'" onmouseout="this.style.backgroundColor='#E44C76'"> view cart</a>
+               <a href="cart.html" class="tp-btn mb-10 w-100" style="background-color: #E44C76;" onmouseover="this.style.backgroundColor='#C50E40'" onmouseout="this.style.backgroundColor='#E44C76'"> view cart</a>
                <a href="checkout.html" class="tp-btn tp-btn-border w-100" style="background-color: #E44C76;" onmouseover="this.style.backgroundColor='#C50E40'" onmouseout="this.style.backgroundColor='#E44C76'"> checkout</a>
             </div>
          </div>
       </div>
    </div>
    <!-- cart mini area end -->
-   <header>
-      <?php include 'includes/header.php'; ?>
-   </header>
+   <?php include 'includes/header.php'; ?>
 
       <main>
 
@@ -433,9 +390,16 @@ if ($user_id) {
                            <div class="nav nav-tabs tp-tab-menu flex-column" id="profile-tab" role="tablist">
                               <button class="nav-link active" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false"><span><i class="fa-regular fa-user-pen"></i></span>Profil</button>
                               <button class="nav-link" id="nav-information-tab" data-bs-toggle="tab" data-bs-target="#nav-information" type="button" role="tab" aria-controls="nav-information" aria-selected="false"><span><i class="fa-regular fa-circle-info"></i></span> Information</button>
-                              <button class="nav-link" id="nav-address-tab" data-bs-toggle="tab" data-bs-target="#nav-address" type="button" role="tab" aria-controls="nav-address" aria-selected="false"><span><i class="fa-light fa-location-dot"></i></span> Adresse </button>
+                              <button class="nav-link" id="nav-address-tab" data-bs-toggle="tab" data-bs-target="#nav-address" type="button" role="tab" aria-controls="nav-address" aria-selected="false"><span><i class="fa-light fa-location-dot"></i></span> Addresses </button>
                               <button class="nav-link" id="nav-order-tab" data-bs-toggle="tab" data-bs-target="#nav-order" type="button" role="tab" aria-controls="nav-order" aria-selected="false"><span><i class="fa-light fa-clipboard-list-check"></i></span> Mes Commandes </button>
-                              <button class="nav-link" id="nav-notification-tab" data-bs-toggle="tab" data-bs-target="#nav-notification" type="button" role="tab" aria-controls="nav-notification" aria-selected="false"><span><i class="fa-regular fa-bell"></i></span> Notifications</button>
+                              <button class="nav-link" id="nav-livraison-tab" data-bs-toggle="tab" data-bs-target="#nav-livraison" type="button" role="tab" aria-controls="nav-livraison" aria-selected="false"><span><i class="fa-regular fa-truck"></i></span> Mes Livraisons </button>
+                              <button class="nav-link" id="nav-notification-tab" data-bs-toggle="tab" data-bs-target="#nav-notification" type="button" role="tab" aria-controls="nav-notification" aria-selected="false">
+                                 <span><i class="fa-regular fa-bell"></i></span>
+                                 Notifications
+                                 <?php if (!empty($unread_count)): ?>
+                                    <span class="badge bg-danger ms-2"><?= $unread_count ?></span>
+                                 <?php endif; ?>
+                              </button>
                               <button class="nav-link" id="nav-password-tab" data-bs-toggle="tab" data-bs-target="#nav-password" type="button" role="tab" aria-controls="nav-password" aria-selected="false"><span><i class="fa-regular fa-lock"></i></span> Changer le Mot de Passe</button>
                               <span id="marker-vertical" class="tp-tab-line d-none d-sm-inline-block"></span>
                            </div>
@@ -451,13 +415,6 @@ if ($user_id) {
                                     <div class="row align-items-center">
                                     <div class="col-md-6">
                                        <div class="profile__main-inner d-flex flex-wrap align-items-center">
-                                          <div class="profile__main-thumb">
-                                          <img src="<?php echo htmlspecialchars($user['avatar'] ?? 'assets/img/users/default.jpg'); ?>" alt="Avatar">
-                                          <div class="profile__main-thumb-edit">
-                                             <input id="profile-thumb-input" class="profile-img-popup" type="file" disabled>
-                                             <label for="profile-thumb-input"><i class="fa-light fa-camera"></i></label>
-                                          </div>
-                                          </div>
                                           <div class="profile__main-content">
                                           <h4 class="profile__main-title">Bienvenue <?php echo htmlspecialchars($user['pseudo']); ?> !</h4>
                                           <p>Vous avez <span><?php echo (int)($user['notifications'] ?? 0); ?></span> notifications</p>
@@ -671,12 +628,17 @@ if ($user_id) {
                                  </div>
                                  
                               </div>
-
                            </div>
                            <div class="tab-pane fade" id="nav-order" role="tabpanel" aria-labelledby="nav-order-tab">
                               <?php
                                  // Inclure le fichier de commandes
                                  require_once 'myorder.php';
+                              ?>
+                           </div>
+                           <div class="tab-pane fade" id="nav-livraison" role="tabpanel" aria-labelledby="nav-livraison-tab">
+                              <?php
+                                 // Inclure le fichier de livraison
+                                 require_once 'myshipping.php';
                               ?>
                            </div>
                            <div class="tab-pane fade" id="nav-notification" role="tabpanel" aria-labelledby="nav-notification-tab">
@@ -711,7 +673,7 @@ if ($user_id) {
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
             <div class="modal-body">
-            <?= htmlspecialchars($msg ?? '') ?>
+            <?= htmlspecialchars($msg) ?>
             </div>
          </div>
       </div>
@@ -723,8 +685,6 @@ if ($user_id) {
          modal.show();
       });
       </script>
-
-
       <!-- MODALE FACTURATION -->
       <div class="modal fade" id="editBillingModal" tabindex="-1" aria-labelledby="editBillingModalLabel" aria-hidden="true">
       <div class="modal-dialog">
@@ -817,146 +777,11 @@ if ($user_id) {
       
 
       <!-- footer area start -->
-   <footer>
-      <div class="tp-footer-area tp-footer-style-2 tp-footer-style-5" data-bg-color="#FFFFFF">
-         <div class="tp-footer-top pt-95 pb-45">
-            <div class="container">
-               <div class="row">
-                  <div class="col-xl-4 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-1 mb-50">
-                        <div class="tp-footer-widget-content">
-                           <div class="tp-footer-logo">
-                              <a href="index.php">
-                                 <img src="assets/img/logo/logo/logo-noground.png" alt="logo" style="height: 100px; width: 100px;">
-                              </a>
-                           </div>
-                           <p class="tp-footer-desc">Nous sommes une équipe d'épicuriens qui créent des sensations de haute qualité.</p>
-                           <div class="tp-footer-social">
-                              <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-                              <a href="#"><i class="fa-brands fa-twitter"></i></a>
-                              <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
-                              <a href="#"><i class="fa-brands fa-vimeo-v"></i></a>
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-2 mb-50">
-                        <h4 class="tp-footer-widget-title">Mon compte</h4>
-                        <div class="tp-footer-widget-content">
-                           <ul>
-                              <li><a href="#">Suivre les commandes</a></li>
-                              <li><a href="#">Liste de souhaits</a></li>
-                              <li><a href="#">Mon compte</a></li>
-                              <li><a href="#">Historique des commandes</a></li>
-                              <li><a href="#">Retours</a></li>
-                           </ul>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-3 mb-50">
-                        <h4 class="tp-footer-widget-title">Infomation</h4>
-                        <div class="tp-footer-widget-content">
-                           <ul>
-                              <li><a href="#">Notre histoire</a></li>
-                              <li><a href="#">Carrières</a></li>
-                              <li><a href="#">Politique de confidentialité</a></li>
-                              <li><a href="#">Conditions générales</a></li>
-                              <li><a href="#">Dernières nouvelles</a></li>
-                              <li><a href="#">Contactez-nous</a></li>
-                           </ul>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
-                     <div class="tp-footer-widget footer-col-4 mb-50">
-                        <h4 class="tp-footer-widget-title">Contactez-Nous</h4>
-                        <div class="tp-footer-widget-content">
-                           <div class="tp-footer-talk mb-20">
-                              <span>Des questions? Appelez-nous</span>
-                              <h4><a href="tel:670-413-90-762">+225 413 90 762</a></h4>
-                           </div>
-                           <div class="tp-footer-contact">
-                              <div class="tp-footer-contact-item d-flex align-items-start">
-                                 <div class="tp-footer-contact-icon">
-                                    <span>
-                                       <svg width="18" height="16" viewBox="0 0 18 16" fill="none"
-                                          xmlns="http://www.w3.org/2000/svg">
-                                          <path
-                                             d="M1 5C1 2.2 2.6 1 5 1H13C15.4 1 17 2.2 17 5V10.6C17 13.4 15.4 14.6 13 14.6H5"
-                                             stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10"
-                                             stroke-linecap="round" stroke-linejoin="round" />
-                                          <path
-                                             d="M13 5.40039L10.496 7.40039C9.672 8.05639 8.32 8.05639 7.496 7.40039L5 5.40039"
-                                             stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10"
-                                             stroke-linecap="round" stroke-linejoin="round" />
-                                          <path d="M1 11.4004H5.8" stroke="currentColor" stroke-width="1.5"
-                                             stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
-                                          <path d="M1 8.19922H3.4" stroke="currentColor" stroke-width="1.5"
-                                             stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
-                                       </svg>
-                                    </span>
-                                 </div>
-                                 <div class="tp-footer-contact-content">
-                                    <p><a
-                                          href="https://html.weblearnbd.net/cdn-cgi/l/email-protection#84f7ecebe2fdc4e3e9e5ede8aae7ebe9"><span
-                                             class="__cf_email__"
-                                             data-cfemail="493a21262f30092e24282025672a2624">[email&#160;protected]</span></a>
-                                    </p>
-                                 </div>
-                              </div>
-                              <div class="tp-footer-contact-item d-flex align-items-start">
-                                 <div class="tp-footer-contact-icon">
-                                    <span>
-                                       <svg width="17" height="20" viewBox="0 0 17 20" fill="none"
-                                          xmlns="http://www.w3.org/2000/svg">
-                                          <path
-                                             d="M8.50001 10.9417C9.99877 10.9417 11.2138 9.72668 11.2138 8.22791C11.2138 6.72915 9.99877 5.51416 8.50001 5.51416C7.00124 5.51416 5.78625 6.72915 5.78625 8.22791C5.78625 9.72668 7.00124 10.9417 8.50001 10.9417Z"
-                                             stroke="currentColor" stroke-width="1.5" />
-                                          <path
-                                             d="M1.21115 6.64496C2.92464 -0.887449 14.0841 -0.878751 15.7889 6.65366C16.7891 11.0722 14.0406 14.8123 11.6313 17.126C9.88298 18.8134 7.11704 18.8134 5.36006 17.126C2.95943 14.8123 0.210885 11.0635 1.21115 6.64496Z"
-                                             stroke="currentColor" stroke-width="1.5" />
-                                       </svg>
-                                    </span>
-                                 </div>
-                                 <div class="tp-footer-contact-content">
-                                    <p><a href="https://www.google.com/maps/place/Sleepy+Hollow+Rd,+Gouverneur,+NY+13642,+USA/@44.3304966,-75.4552367,17z/data=!3m1!4b1!4m6!3m5!1s0x4cccddac8972c5eb:0x56286024afff537a!8m2!3d44.3304928!4d-75.453048!16s%2Fg%2F1tdsjdj4"
-                                          target="_blank">Riviera Palmeraie <br> Abidjan, Côte d'Ivoire</a></p>
-                                 </div>
-                              </div>
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </div>
-         <div class="tp-footer-bottom">
-            <div class="container">
-               <div class="tp-footer-bottom-wrapper">
-                  <div class="row align-items-center">
-                     <div class="col-md-6">
-                        <div class="tp-footer-copyright">
-                           <p>© 2025 Tous Droits Réservés.</p>
-                        </div>
-                     </div>
-                     <div class="col-md-6">
-                        <div class="tp-footer-payment text-md-end">
-                           <p>
-                              <img src="assets/img/footer/footer-pay-2.png" alt="">
-                           </p>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </div>
-      </div>
-   </footer>
+      <footer>
+         <?php include 'includes/footer.php'; ?>
+      </footer>
       <!-- footer area end -->
 
-      
       <script>
       function handleAddressForm(formId, type) {
       document.getElementById(formId).addEventListener('submit', function(e) {
@@ -990,8 +815,6 @@ if ($user_id) {
       handleAddressForm('shippingForm', 'shipping');
       </script>
 
-
-
       <!-- JS here -->
       <script data-cfasync="false" src="../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="assets/js/vendor/jquery.js"></script>
       <script src="assets/js/vendor/waypoints.js"></script>
@@ -1009,7 +832,26 @@ if ($user_id) {
       <script src="assets/js/imagesloaded-pkgd.js"></script>
       <script src="assets/js/ajax-form.js"></script>
       <script src="assets/js/main.js"></script>
-   </body>
+   
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  console.log("✅ DOM entièrement chargé");
 
-<!-- Mirrored from html.weblearnbd.net/shofy-prv/shofy/profile.php by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 15 Oct 2023 08:15:25 GMT -->
+  const tabs = document.querySelectorAll(".nav-link");
+  if (tabs.length === 0) {
+    console.warn("❌ Aucun bouton avec la classe .nav-link trouvé.");
+  }
+
+  tabs.forEach(tab => {
+    console.log("➡️ Bouton trouvé :", tab.id);
+    tab.addEventListener("click", function () {
+      console.log("🟢 Clic détecté sur :", tab.id);
+      alert("Clic sur l'onglet : " + tab.id);
+    });
+  });
+});
+</script>
+</body>
+
+<!-- Mirrored from html.weblearnbd.net/shofy-prv/shofy/profile.html by HTTrack Website Copier/3.x [XR&CO'2014], Sun, 15 Oct 2023 08:15:25 GMT -->
 </html>

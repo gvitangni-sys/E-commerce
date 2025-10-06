@@ -304,7 +304,7 @@
                                        <a href="cart.html">Cart</a>
                                     </li>
                                     <li>
-                                       <a href="login.html">Logout</a>
+                                       <a href="login.php">Logout</a>
                                     </li>
                                  </ul>
                               </div>
@@ -515,8 +515,8 @@
                                                 
                                                
                                                 <li><a href="about.html">About</a></li>
-                                                <li><a href="login.html">Login</a></li>
-                                                <li><a href="register.html">Register</a></li>
+                                                <li><a href="login.php">Login</a></li>
+                                                <li><a href="register.php">Register</a></li>
                                                 <li><a href="forgot.html">Forgot Password</a></li>
                                                 <li><a href="404.html">404 Error</a></li>
                                              </ul>
